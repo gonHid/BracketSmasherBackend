@@ -56,7 +56,8 @@ public class PushNotificationService
                     Encoding.UTF8,
                     "application/json"),
                 cancellationToken);
-
+        var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+        _logger.LogInformation("Respuesta de Expo: {Response}", responseBody);
 
         if (!response.IsSuccessStatusCode)
         {

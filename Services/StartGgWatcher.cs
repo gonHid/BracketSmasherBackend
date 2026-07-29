@@ -158,8 +158,10 @@ public class StartGgWatcher
 
             if (state == 2)
             {
-                return set.GetProperty("id")
-                    .GetString();
+                var idProperty = set.GetProperty("id");
+                return idProperty.ValueKind == JsonValueKind.Number
+                    ? idProperty.GetInt64().ToString()
+                    : idProperty.GetString();
             }
         }
 

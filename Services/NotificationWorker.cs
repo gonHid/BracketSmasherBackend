@@ -7,17 +7,14 @@ public class NotificationWorker : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<NotificationWorker> _logger;
-    private readonly PushNotificationService _push;
 
 
     public NotificationWorker(
         IServiceScopeFactory scopeFactory,
-        ILogger<NotificationWorker> logger,
-        PushNotificationService push)
+        ILogger<NotificationWorker> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
-        _push = push;
     }
 
 
@@ -45,6 +42,8 @@ public class NotificationWorker : BackgroundService
                     scope.ServiceProvider
                         .GetRequiredService<StartGgWatcher>();
 
+                var push = 
+                    scope.ServiceProvider.GetRequiredService<PushNotificationService>();
 
                 var devices =
                     await db.Devices
@@ -74,7 +73,7 @@ public class NotificationWorker : BackgroundService
                         continue;
 
 
-                    await _push.SendMatchNotificationAsync(
+                    await push.SendMatchNotificationAsync(
                         device,
                         stoppingToken);
 

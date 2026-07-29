@@ -29,9 +29,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("Default")
     ));
+
+string? resendApiKey = builder.Configuration["RESEND_API_KEY"];
+
 builder.Services.AddResend(options =>
 {
-    options.ApiToken = builder.Configuration["RESEND_API_KEY"];
+    options.ApiToken = string.IsNullOrEmpty(resendApiKey)? "":resendApiKey;
 });
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
@@ -42,6 +45,9 @@ builder.Services.AddScoped<MatchService>();
 builder.Services.AddHostedService<CleanupService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddHttpClient<StartGgService>();
+builder.Services.AddScoped<StartGgWatcher>();
+builder.Services.AddHostedService<NotificationWorker>();
+builder.Services.AddHttpClient<PushNotificationService>();
 
 var app = builder.Build();
 

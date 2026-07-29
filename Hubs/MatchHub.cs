@@ -39,6 +39,13 @@ public class MatchHub : Hub
             setId
         );
 
+        int? setState = await _startGg.GetSetStateAsync(setId);
+
+        if (setState != 2)
+        {
+            throw new HubException("Este set no está en curso.");
+        }
+
         var tournamentStartDate =
             DateTimeOffset.FromUnixTimeSeconds(tournamentStartAt)
             .UtcDateTime;

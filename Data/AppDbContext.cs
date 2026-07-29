@@ -31,8 +31,13 @@ public class AppDbContext : DbContext
             .WithMany(x => x.ResultReports)
             .HasForeignKey(x => x.MatchSessionId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Device>()
+        .HasIndex(x => x.PlayerId)
+        .IsUnique();
     }
     public DbSet<MatchSession> MatchSessions => Set<MatchSession>();
+    public DbSet<Device> Devices => Set<Device>();
     public DbSet<StageBan> StageBans => Set<StageBan>();
     public DbSet<StageState> StageStates => Set<StageState>();
     public DbSet<MatchResultReport> MatchResultReports { get; set; }

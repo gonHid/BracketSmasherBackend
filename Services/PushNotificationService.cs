@@ -36,10 +36,11 @@ public class PushNotificationService
         var payload = new
         {
             to = device.PushToken,
-
             title = "⚔️ Match disponible",
-
-            body = "Tu próximo enfrentamiento ya comenzó. Entra a BracketSmasher para verlo."
+            body = "Tu próximo enfrentamiento ya comenzó. Entra a BracketSmasher para verlo.",
+            sound = "default",           // 👈 OBLIGATORIO para emitir sonido/alerta
+            priority = "high",          // 👈 Prioridad alta
+            channelId = "default"       // 👈 Canal asignado en React Native
         };
 
 

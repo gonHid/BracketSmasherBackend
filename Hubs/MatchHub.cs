@@ -183,7 +183,8 @@ public class MatchHub : Hub
         long loserPlayerId,
         string loserTag,
         int winnerScore,
-        int loserScore)
+        int loserScore,
+        List<string> usedCharacters) // 👈 NUEVO PARÁMETRO
     {
         var match =
             await _matches.GetBySetIdAsync(setId);
@@ -210,7 +211,8 @@ public class MatchHub : Hub
             LoserTag = loserTag,
 
             WinnerScore = winnerScore,
-            LoserScore = loserScore
+            LoserScore = loserScore,
+            UsedCharacters = usedCharacters ?? new() // 👈 ASIGNACIÓN
         };
 
         var reports =
@@ -260,6 +262,7 @@ public class MatchHub : Hub
             await _startGg.GetEventNameAsync(
                 match.EventId
             );
+
         if (!sameResult)
         {
             await Clients.Group(setId.ToString())
@@ -278,6 +281,10 @@ public class MatchHub : Hub
                 tournament != null &&
                 !string.IsNullOrWhiteSpace(tournament.Email))
             {
+                // Formatear personajes del reporte 1 y 2 para el conflicto
+                var p1Chars = string.Join(", ", first.UsedCharacters);
+                var p2Chars = string.Join(", ", second.UsedCharacters);
+
                 var message =
 $"""
 Alerta de conflicto de resultado
@@ -288,13 +295,13 @@ Torneo:
 Evento:
 {eventName}
 
-Primer reporte:
-
-{first.WinnerTag}   {first.WinnerScore} - {first.LoserScore}   {first.LoserTag}
+Primer reporte ({first.WinnerTag}):
+{first.WinnerTag}    {first.WinnerScore} - {first.LoserScore}    {first.LoserTag}
+Personajes usados: {p1Chars}
 
 Segundo reporte:
-
-{second.WinnerTag}   {second.WinnerScore} - {second.LoserScore}   {second.LoserTag}
+{second.WinnerTag}    {second.WinnerScore} - {second.LoserScore}    {second.LoserTag}
+Personajes usados: {p2Chars}
 
 Los jugadores requieren revisión manual.
 
@@ -342,6 +349,15 @@ Mensaje automático de BracketSmasher.
                     stages
                 );
 
+            // Extraer los personajes reportados por cada jugador según su ID o rol
+            var player1Chars = first.ReporterPlayerId == match.Player1Id
+                ? string.Join(", ", first.UsedCharacters)
+                : string.Join(", ", second.UsedCharacters);
+
+            var player2Chars = first.ReporterPlayerId == match.Player2Id
+                ? string.Join(", ", first.UsedCharacters)
+                : string.Join(", ", second.UsedCharacters);
+
             var message =
 $"""
 Nuevo resultado confirmado
@@ -353,8 +369,11 @@ Evento:
 {eventName}
 
 Resultado:
+{first.WinnerTag}    {first.WinnerScore} - {first.LoserScore}    {first.LoserTag}
 
-{first.WinnerTag}   {first.WinnerScore} - {first.LoserScore}   {first.LoserTag}
+Personajes utilizados:
+- {match.Player1Id}: {player1Chars}
+- {match.Player2Id}: {player2Chars}
 
 Setup:
 {setup}
@@ -376,6 +395,7 @@ Mensaje automático de BracketSmasher.
             out _
         );
     }
+
     public override async Task OnConnectedAsync()
     {
         Console.WriteLine($"SignalR conectado: {Context.ConnectionId}");

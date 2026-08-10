@@ -22,7 +22,7 @@ public class MatchResultReport
 
     public int WinnerScore { get; set; }
     public int LoserScore { get; set; }
-
+    public List<string> UsedCharacters { get; set; } = new();
     public DateTime CreatedAt { get; set; }
         = DateTime.UtcNow;
 }
